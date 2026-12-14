@@ -5,6 +5,10 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build-test-deploy:
     runs-on: self-hosted
@@ -17,28 +21,33 @@ jobs:
         working-directory: ./cats-vs-dogs-app
         run: npm test
 
-      - name: Log in to Docker Hub
+      - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
         shell: pwsh
         run: |
+          $owner = "${{ github.repository_owner }}".ToLower()
           $tag = "${{ github.sha }}".Substring(0, 7)
+          $image = "ghcr.io/$owner/cats-vs-dogs"
           docker build --build-arg APP_VERSION=$tag `
-            -t "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$tag" `
-            -t "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:latest" `
+            -t "${image}:$tag" `
+            -t "${image}:latest" `
             ./cats-vs-dogs-app
-          docker push "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$tag"
-          docker push "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:latest"
+          docker push "${image}:$tag"
+          docker push "${image}:latest"
 
       - name: Deploy updated image to Kubernetes
         shell: pwsh
         run: |
+          $owner = "${{ github.repository_owner }}".ToLower()
           $tag = "${{ github.sha }}".Substring(0, 7)
-          kind load docker-image "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$tag" --name devops
-          kubectl set image deployment/cats-vs-dogs "cats-vs-dogs=${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$tag"
+          $image = "ghcr.io/$owner/cats-vs-dogs:$tag"
+          kind load docker-image $image --name devops
+          kubectl set image deployment/cats-vs-dogs "cats-vs-dogs=$image"
           kubectl rollout status deployment/cats-vs-dogs
           kubectl get pods -l app=cats-vs-dogs
