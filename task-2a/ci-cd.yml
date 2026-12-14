@@ -29,7 +29,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
-        shell: pwsh
+        shell: powershell
         run: |
           $owner = "${{ github.repository_owner }}".ToLower()
           $tag = "${{ github.sha }}".Substring(0, 7)
@@ -42,7 +42,7 @@ jobs:
           docker push "${image}:latest"
 
       - name: Deploy updated image to Kubernetes
-        shell: pwsh
+        shell: powershell
         run: |
           $owner = "${{ github.repository_owner }}".ToLower()
           $tag = "${{ github.sha }}".Substring(0, 7)
