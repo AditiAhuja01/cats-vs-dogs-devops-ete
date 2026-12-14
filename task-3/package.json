@@ -1,0 +1,15 @@
+{
+  "name": "task3-node-mongo-app",
+  "version": "1.0.0",
+  "description": "Simple Node.js web application with MongoDB for DevOps ETE Task 3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node --check server.js && echo \"Build verification passed\"",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongodb": "^6.12.0"
+  }
+}

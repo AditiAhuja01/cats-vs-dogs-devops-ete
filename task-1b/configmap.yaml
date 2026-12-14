@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cats-vs-dogs-config
+  labels:
+    app: cats-vs-dogs
+data:
+  APP_TITLE: "Cats vs Dogs - Prod"
+  WELCOME_MSG: "Configured via Kubernetes ConfigMap!"

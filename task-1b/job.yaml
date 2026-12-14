@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cats-vs-dogs-db-init
+  labels:
+    app: cats-vs-dogs
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: cats-vs-dogs
+        task: db-init
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: db-init
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "Initializing Cats vs Dogs vote database..."
+              sleep 3
+              echo "Seeded initial categories: cats, dogs"
+              echo "One-time background job completed successfully."

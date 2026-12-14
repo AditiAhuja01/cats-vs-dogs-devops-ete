@@ -1,0 +1,44 @@
+name: Cats vs Dogs CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-test-deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run automated tests
+        working-directory: ./cats-vs-dogs-app
+        run: npm test
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        shell: pwsh
+        run: |
+          $tag = "${{ github.sha }}".Substring(0, 7)
+          docker build --build-arg APP_VERSION=$tag `
+            -t "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$tag" `
+            -t "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:latest" `
+            ./cats-vs-dogs-app
+          docker push "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$tag"
+          docker push "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:latest"
+
+      - name: Deploy updated image to Kubernetes
+        shell: pwsh
+        run: |
+          $tag = "${{ github.sha }}".Substring(0, 7)
+          kind load docker-image "${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$tag" --name devops
+          kubectl set image deployment/cats-vs-dogs "cats-vs-dogs=${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:$tag"
+          kubectl rollout status deployment/cats-vs-dogs
+          kubectl get pods -l app=cats-vs-dogs

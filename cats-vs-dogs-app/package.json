@@ -1,0 +1,10 @@
+{
+  "name": "cats-vs-dogs-app",
+  "version": "2.0.0",
+  "description": "Cats vs Dogs voting web application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  }
+}
