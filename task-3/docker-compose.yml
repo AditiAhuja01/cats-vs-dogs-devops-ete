@@ -4,7 +4,7 @@ services:
     image: node-mongo-ete:v1
     container_name: ete-node-web
     ports:
-      - "3000:3000"
+      - "3002:3000"
     environment:
       - PORT=3000
       - MONGO_URL=mongodb://mongo:27017
