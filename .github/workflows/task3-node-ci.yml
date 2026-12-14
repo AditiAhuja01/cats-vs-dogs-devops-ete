@@ -1,0 +1,31 @@
+name: Task 3 - Node.js CI
+
+on:
+  push:
+    paths:
+      - "task-3/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "task-3/**"
+
+jobs:
+  build-and-test:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: ./task-3
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Check build
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
